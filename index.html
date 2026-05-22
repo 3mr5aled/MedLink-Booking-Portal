@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedLink | Advanced Clinic Scheduler & Telehealth Portal</title>
+    <meta name="description" content="MedLink is an interactive healthcare portal showcasing category matching, appointment slot selectors, and a real-time simulated telemedicine video consultation room.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Abstract Medical Glow Gradients -->
+    <div class="glow-bg"></div>
+
+    <!-- Header Navbar -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="nav-logo">
+                <i data-lucide="stethoscopes" class="logo-icon"></i>
+                <span>Med<span class="accent-text">Link</span></span>
+            </a>
+            <div class="nav-meta">
+                <span class="telehealth-status">
+                    <span class="pulse-indicator"></span> 
+                    Telehealth Server Online
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="portal-container container">
+        <div class="portal-grid">
+            
+            <!-- Left Panel: Doctor Directory Search & Listing -->
+            <section class="dir-panel">
+                <div class="panel-header">
+                    <h2>Consultation Directory</h2>
+                    <p>Find & book virtual consultations with specialists</p>
+                </div>
+                
+                <!-- Search & Filters -->
+                <div class="filter-box">
+                    <div class="search-input-wrapper">
+                        <i data-lucide="search" class="input-icon"></i>
+                        <input type="text" id="search-doctors" placeholder="Search doctor, specialty, keywords...">
+                    </div>
+                    
+                    <div class="specialty-chips" id="specialty-filters">
+                        <button class="chip active" data-specialty="all">All Specialties</button>
+                        <button class="chip" data-specialty="Cardiology">Cardiology</button>
+                        <button class="chip" data-specialty="Pediatrics">Pediatrics</button>
+                        <button class="chip" data-specialty="Neurology">Neurology</button>
+                        <button class="chip" data-specialty="Dermatology">Dermatology</button>
+                    </div>
+                </div>
+
+                <!-- Doctors List -->
+                <div class="doctor-list" id="doctor-list-container">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </section>
+
+            <!-- Right Panel: Interactive Workspaces -->
+            <section class="workspace-panel">
+                
+                <!-- State A: Welcome View (Before selecting doctor) -->
+                <div class="workspace-card welcome-state" id="view-welcome">
+                    <div class="welcome-visual">
+                        <i data-lucide="heart-pulse" class="heart-pulse-icon"></i>
+                    </div>
+                    <h2>Welcome to MedLink Telehealth</h2>
+                    <p class="welcome-desc">Select a specialist from the directory list on the left to schedule an online appointment or enter a virtual consultation room.</p>
+                    
+                    <!-- AI Symptom Triage Assistant Container -->
+                    <div class="ai-triage-container">
+                        <div class="ai-triage-header">
+                            <div class="ai-sparkle-bg">
+                                <i data-lucide="sparkles" class="ai-sparkle-icon"></i>
+                            </div>
+                            <div style="text-align: left;">
+                                <h3>AI Symptom Triage Assistant</h3>
+                                <p style="font-size: 0.8rem; color: hsl(var(--text-muted));">Describe what you are feeling to identify the right department and specialists.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="ai-triage-body">
+                            <div class="ai-input-wrapper">
+                                <input type="text" id="ai-symptom-input" placeholder="e.g. chest pressure, baby fever, severe headache, red rash...">
+                                <button type="button" id="btn-ai-triage" class="btn btn-ai-submit">
+                                    <span>Analyze Symptoms</span>
+                                    <i data-lucide="activity"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="ai-suggestions">
+                                <span class="suggestion-label">Common Queries:</span>
+                                <button type="button" class="sugg-chip" data-symptom="chest pressure and flutter">Chest Flutter</button>
+                                <button type="button" class="sugg-chip" data-symptom="baby fever and vaccination schedule">Baby Fever</button>
+                                <button type="button" class="sugg-chip" data-symptom="severe migraine and dizziness">Migraine</button>
+                                <button type="button" class="sugg-chip" data-symptom="itchy red skin rash on arm">Itchy Rash</button>
+                            </div>
+                            
+                            <!-- Analysis Result Box -->
+                            <div id="ai-triage-result" class="ai-result-box d-none">
+                                <div class="ai-result-header">
+                                    <span class="ai-badge"><i data-lucide="bot" style="width: 12px; height: 12px; margin-right: 4px;"></i>AI CLASSIFICATION SUCCESS</span>
+                                    <button type="button" id="btn-clear-triage" class="btn-clear-triage" title="Clear triage result">
+                                        <i data-lucide="x"></i>
+                                    </button>
+                                </div>
+                                <div class="ai-result-content">
+                                    <div class="ai-specialty-match">
+                                        <span class="label">Recommended Specialty:</span>
+                                        <span class="val" id="triage-recommended-specialty">Cardiology</span>
+                                    </div>
+                                    <div class="ai-confidence">
+                                        <span class="label">Confidence Score:</span>
+                                        <div class="conf-bar-wrapper">
+                                            <div class="conf-bar" id="triage-confidence-bar" style="width: 95%;"></div>
+                                            <span class="conf-text" id="triage-confidence-text">95%</span>
+                                        </div>
+                                    </div>
+                                    <p class="ai-triage-message" id="triage-explanation">Our NLP triage flags potential cardiac symptoms. We have highlighted matching Cardiology specialists in the consultation directory for your immediate booking.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- State B: Calendar & Booking Interface -->
+                <div class="workspace-card d-none" id="view-booking">
+                    <div class="panel-back">
+                        <button class="btn-back" id="btn-cancel-booking">
+                            <i data-lucide="arrow-left"></i> Back to Welcome
+                        </button>
+                    </div>
+                    
+                    <div class="selected-doctor-profile" id="booking-doctor-profile">
+                        <!-- Loaded dynamically -->
+                    </div>
+
+                    <div class="scheduler-box">
+                        <h3>Select Appointment Date & Time</h3>
+                        
+                        <!-- Simple Calendar Matrix Row -->
+                        <div class="calendar-wrapper">
+                            <label>Preferred Date</label>
+                            <div class="date-row" id="calendar-date-row">
+                                <!-- Populated dynamically with the next 6 days -->
+                            </div>
+                        </div>
+
+                        <!-- Time Slots Grid -->
+                        <div class="time-slots-wrapper">
+                            <label>Available Slots (EST)</label>
+                            <div class="slots-grid" id="slots-grid-container">
+                                <!-- Loaded dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Booking Details Form -->
+                        <form id="appointment-form" class="appointment-form">
+                            <div class="form-group">
+                                <label for="consult-reason">Reason for Consultation</label>
+                                <textarea id="consult-reason" rows="3" placeholder="Please describe your primary symptoms or consult reason..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-emerald" id="btn-submit-booking">
+                                <span>Confirm Appointment Booking</span>
+                                <i data-lucide="check-circle-2"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- State C: Live Video Consultation Simulator -->
+                <div class="workspace-card d-none" id="view-telehealth">
+                    <div class="telehealth-header">
+                        <div class="consult-meta">
+                            <span class="badge-live">LIVE CONSULTATION</span>
+                            <h3 id="telehealth-doctor-name">Dr. Sarah Jenkins</h3>
+                            <span class="consult-timer" id="consult-timer">00:00</span>
+                        </div>
+                        <button class="btn btn-red-outline" id="btn-hangup">
+                            <span>End Call</span>
+                            <i data-lucide="phone-off"></i>
+                        </button>
+                    </div>
+
+                    <div class="telehealth-console">
+                        <!-- Left Sub-column: Video Call Frame -->
+                        <div class="video-frame-container">
+                            <!-- Main stream frame (Doctor Feed) -->
+                            <div class="video-stream doctor-stream" id="doctor-video-feed">
+                                <div class="stream-avatar" id="doctor-avatar-circle">
+                                    <span>DR</span>
+                                </div>
+                                <div class="stream-overlay-label">Dr. Sarah Jenkins (Cardiologist)</div>
+                                <div class="screen-share-overlay d-none" id="screen-share-box">
+                                    <div class="share-visual">
+                                        <i data-lucide="layout" class="pulse-icon"></i>
+                                        <p>Dr. Jenkins is sharing an Electrocardiogram (ECG) report...</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Small picture-in-picture frame (Patient Feed) -->
+                                <div class="video-stream patient-stream" id="patient-video-feed">
+                                    <div class="patient-avatar-placeholder">You</div>
+                                    <span class="stream-mic-indicator" id="patient-mic-indicator">
+                                        <i data-lucide="mic"></i>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Video Console Controls Bar -->
+                            <div class="video-controls">
+                                <button class="ctrl-btn" id="ctrl-mute" title="Toggle Microphone">
+                                    <i data-lucide="mic"></i>
+                                </button>
+                                <button class="ctrl-btn" id="ctrl-camera" title="Toggle Camera">
+                                    <i data-lucide="video"></i>
+                                </button>
+                                <button class="ctrl-btn" id="ctrl-share" title="Simulate Screen Share">
+                                    <i data-lucide="monitor"></i>
+                                </button>
+                                <button class="ctrl-btn" id="ctrl-record" title="Record Consultation">
+                                    <i data-lucide="circle-dot"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Sub-column: Live Consultation Chat -->
+                        <div class="chat-sidebar">
+                            <div class="chat-header">
+                                <i data-lucide="message-square"></i>
+                                <span>Clinical Chat Workspace</span>
+                            </div>
+                            <div class="chat-messages" id="chat-messages-container">
+                                <div class="msg system">
+                                    <p>Safe connection established. HIPAA encryption active.</p>
+                                </div>
+                            </div>
+                            <form id="chat-input-form" class="chat-input-row">
+                                <input type="text" id="chat-msg-text" placeholder="Type clinical message..." autocomplete="off">
+                                <button type="submit" class="chat-send-btn">
+                                    <i data-lucide="send"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- State D: Booking Confirmation Card -->
+                <div class="workspace-card d-none" id="view-confirmation">
+                    <div class="success-banner">
+                        <div class="success-icon-wrapper">
+                            <i data-lucide="calendar-check" class="success-icon"></i>
+                        </div>
+                        <h2>Consultation Scheduled Successfully!</h2>
+                        <p>Your telehealth session has been validated and synced into the local ledger.</p>
+                    </div>
+
+                    <div class="confirm-receipt" id="confirm-receipt-details">
+                        <!-- Filled dynamically -->
+                    </div>
+
+                    <div class="confirm-actions">
+                        <button class="btn btn-emerald" id="btn-start-consultation-now">
+                            <span>Launch Telehealth Consult Console</span>
+                            <i data-lucide="video"></i>
+                        </button>
+                        <button class="btn btn-outline" id="btn-booking-done">
+                            <span>Return to Directory</span>
+                            <i data-lucide="home"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <p>&copy; 2026 MedLink Systems. HIPAA Sandbox Telemedicine Widget.</p>
+            <p>Designed for Amr Khaled Portfolio Showcase</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
